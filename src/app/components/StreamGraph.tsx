@@ -1,3 +1,4 @@
+import React from 'react'; // 이 줄을 꼭 추가해주세요.
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 const data = [

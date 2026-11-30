@@ -1,6 +1,14 @@
 import React from 'react';
 
+// 자산 타입 정의
 type AssetType = 'STOCK' | 'REAL_ESTATE' | 'CASH' | 'CRYPTO';
+
+// [중요] 여기에 사용할 3D 이미지 경로를 넣어주세요. (public 폴더 혹은 import 사용)
+// 현재는 예시로 무료 이미지 placeholder를 사용합니다.
+const IMG_BUILDING_LARGE = "https://cdn-icons-png.flaticon.com/512/2666/2666506.png"; // 큰 빌딩
+const IMG_BUILDING_SMALL = "https://cdn-icons-png.flaticon.com/512/4624/4624977.png"; // 작은 빌딩
+const IMG_HOUSE = "https://cdn-icons-png.flaticon.com/512/619/619153.png";          // 주택
+const IMG_COIN = "https://cdn-icons-png.flaticon.com/512/9322/9322197.png";           // 코인
 
 interface Asset {
   id: string; name: string; type: AssetType; value: number;
@@ -39,15 +47,15 @@ const MOCK_ACCOUNTS: Account[] = [
   },
 ];
 
-const getBuildingColor = (type: AssetType) => {
-  // Tailwind 색상 클래스 직접 사용 (테두리 포함)
-  switch (type) {
-    case 'STOCK': return 'bg-blue-500 border-blue-600';     // 파랑
-    case 'REAL_ESTATE': return 'bg-orange-500 border-orange-600'; // 주황
-    case 'CRYPTO': return 'bg-purple-500 border-purple-600'; // 보라
-    case 'CASH': return 'bg-green-500 border-green-600';    // 초록
-    default: return 'bg-gray-400 border-gray-500';
-  }
+const getBuildingImage = (type: AssetType, value: number) => {
+  // 1. 코인이면 코인 이미지
+  if (type === 'CRYPTO') return IMG_COIN;
+  // 2. 금액이 1000만원 이상이면 큰 빌딩
+  if (value >= 10000000) return IMG_BUILDING_LARGE;
+  // 3. 금액이 500만원 이상이면 작은 빌딩
+  if (value >= 5000000) return IMG_BUILDING_SMALL;
+  // 4. 그 외는 작은 집
+  return IMG_HOUSE;
 };
 
 const AssetCityMap = () => {
@@ -60,42 +68,43 @@ const AssetCityMap = () => {
         🏙️ My Asset City <span className="text-sm font-normal text-gray-500">(자산 구조 맵)</span>
       </h2>
       
-      {/* 반응형 그리드: 모바일 1열, 태블릿 2열, PC 4열 */}
+      {/* 4열 그리드 */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {MOCK_ACCOUNTS.map((account) => (
           <div 
             key={account.id} 
-            className="relative bg-gray-50 rounded-xl border-b-[6px] border-gray-300 p-4 min-h-[240px] flex flex-col justify-end transition-colors hover:border-blue-300"
+            className="relative bg-[#e6f2ff] rounded-xl border-b-[8px] border-[#bfdbfe] p-4 min-h-[260px] flex flex-col justify-end transition-all hover:translate-y-1"
           >
             {/* 상단: 계좌 이름표 */}
-            <div className="absolute top-0 left-0 w-full p-3 border-b border-gray-100 flex justify-between items-start bg-white/50 rounded-t-xl">
+            <div className="absolute top-0 left-0 w-full p-3 flex justify-between items-start bg-white/60 rounded-t-xl backdrop-blur-sm">
               <span className="font-bold text-gray-700 text-sm">{account.name}</span>
               <span className="text-[10px] text-gray-500 border px-1.5 py-0.5 rounded bg-white">{account.provider}</span>
             </div>
 
-            {/* 중단: 건물들이 들어서는 땅바닥 (items-end로 아래 정렬) */}
-            <div className="flex items-end justify-around gap-2 w-full h-[160px] pb-1 mt-6 border-b border-gray-200/50">
+            {/* 중단: 건물들이 들어서는 땅바닥 */}
+            <div className="flex items-end justify-around gap-2 w-full pb-2 z-10">
               {account.assets.map((asset) => {
-                // 높이 계산 (최소 10% 보장)
-                const heightPercent = Math.max((asset.value / maxVal) * 100, 10);
+                // 높이 계산 (시각적 효과)
+                const heightPercent = Math.min(Math.max((asset.value / maxVal) * 100, 30), 80);
+                const imgSrc = getBuildingImage(asset.type, asset.value);
                 
                 return (
-                  <div key={asset.id} className="relative group flex flex-col items-center w-full">
+                  <div key={asset.id} className="relative group flex flex-col items-center w-full transition-transform hover:scale-110 cursor-pointer">
                     {/* 호버 시 금액 툴팁 */}
-                    <div className="absolute -top-8 opacity-0 group-hover:opacity-100 bg-gray-900 text-white text-[10px] px-2 py-1 rounded transition-opacity z-10 whitespace-nowrap pointer-events-none shadow-lg">
-                      ₩{(asset.value / 10000).toLocaleString()}만
+                    <div className="absolute -top-10 opacity-0 group-hover:opacity-100 bg-gray-900 text-white text-[10px] px-2 py-1 rounded transition-opacity z-20 whitespace-nowrap shadow-lg">
+                      {asset.name}: ₩{(asset.value / 10000).toLocaleString()}만
                     </div>
 
-                    {/* 건물 본체 (스타일 단순화) */}
-                    <div 
-                      className={`w-full max-w-[40px] rounded-t shadow-sm border-x border-t transition-transform hover:scale-y-105 origin-bottom ${getBuildingColor(asset.type)}`}
-                      style={{ height: `${heightPercent}%`, minHeight: '4px' }}
-                    >
-                      {/* 창문 효과 제거 -> 깔끔한 단색으로 변경 */}
-                    </div>
+                    {/* 3D 이미지 렌더링 */}
+                    <img 
+                      src={imgSrc} 
+                      alt={asset.name}
+                      className="object-contain drop-shadow-md"
+                      style={{ height: `${heightPercent}px`, maxHeight: '120px' }} 
+                    />
                     
                     {/* 하단: 자산 이름 */}
-                    <span className="text-[10px] text-gray-500 mt-2 font-medium truncate w-full text-center">
+                    <span className="text-[10px] text-gray-600 mt-1 font-bold truncate w-full text-center bg-white/50 rounded px-1">
                       {asset.name}
                     </span>
                   </div>
@@ -103,7 +112,7 @@ const AssetCityMap = () => {
               })}
               
               {account.assets.length === 0 && (
-                <div className="text-gray-300 text-xs text-center w-full pb-6">건물 없음</div>
+                <div className="text-gray-400 text-xs text-center w-full pb-6">자산 없음</div>
               )}
             </div>
           </div>

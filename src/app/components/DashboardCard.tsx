@@ -1,3 +1,6 @@
+import React from 'react'; // 이 줄이 없어서 에러가 발생 중입니다.
+import { ArrowRight, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+// ... 나머지 코드
 import { TrendingUp, TrendingDown } from "lucide-react";
 
 interface DashboardCardProps {
